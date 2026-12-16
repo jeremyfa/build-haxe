@@ -27,7 +27,11 @@ folder="$(layout_folder "$target" standard)"
 mkdir -p "$folder"
 case "$archive" in
     *.zip)
-        if command -v unzip >/dev/null; then unzip -q "$archive" -d "$folder"; else tar -xf "$archive" -C "$folder"; fi ;;
+        # (as extract_zip of common-test.sh: Git Bash on Windows has no unzip, and its tar does not read zip)
+        if command -v unzip >/dev/null; then unzip -q "$archive" -d "$folder"
+        elif command -v powershell >/dev/null; then
+            powershell -NoProfile -Command "Expand-Archive -LiteralPath '$(cygpath -w "$archive")' -DestinationPath '$(cygpath -w "$folder")' -Force"
+        else tar -xf "$archive" -C "$folder"; fi ;;
     *) tar -xzf "$archive" -C "$folder" ;;
 esac
 [ -f "$folder/haxe/commit.txt" ] || die "$archive does not hold a haxe/ folder"
